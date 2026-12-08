@@ -6,13 +6,13 @@
 		<AssemblyTitle>Road Builder</AssemblyTitle>
 		<Product>Road Builder</Product>
 		<Description>A Cities: Skylines mod.</Description>
-		<LangVersion>latest</LangVersion>
+		<LangVersion>12.0</LangVersion>
 		<ImplicitUsings>disable</ImplicitUsings>
 		<Nullable>enable</Nullable>
 		<AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
-		<Version>1.4.3</Version>
-		<FileVersion>1.4.3</FileVersion>
-		<AssemblyVersion>1.4.3</AssemblyVersion>
+		<Version>1.5.0</Version>
+		<FileVersion>1.5.0</FileVersion>
+		<AssemblyVersion>1.5.0</AssemblyVersion>
 		<Configurations>Stable Debug;Stable Release</Configurations>
 	</PropertyGroup>
 
@@ -45,7 +45,7 @@
 			$(AssemblySearchPaths);
 			$(ManagedDLLPath);
 			$(CitiesSkylinesBinaries);
-			$(SteamPath)/steamapps/workshop/content/255710/2669938594/;
+			$(SteamPath)/steamapps/workshop/content/255710/3833664748/;
 			$(SolutionDir)/libs/
 		</AssemblySearchPaths>
 	</PropertyGroup>
@@ -86,11 +86,6 @@
 		</Reference>
 		<Reference Include="UnityEngine">
 			<Private>False</Private>
-		</Reference>
-		<Reference Include="NodeControllerRenewal">
-			<HintPath>$(SteamPath)\steamapps\workshop\content\255710\2472062376\NodeControllerRenewal.dll</HintPath>
-			<Private>False</Private>
-			<Aliases>NC</Aliases>
 		</Reference>
 	</ItemGroup>
 
@@ -188,10 +183,13 @@
 		<Copy SourceFiles="@(FilesToCopy)" DestinationFiles="@(FilesToCopy->'$(LocalDir)\%(RecursiveDir)%(Filename)%(Extension)')" />
 	</Target>
 
-	<Target Name="DeployToWorkshop" AfterTargets="PdbToMdb" Condition="'$(Configuration)' == 'Stable Release' OR '$(Configuration)' == 'Beta Release'">
+	<Target Name="DeployToWorkshop" AfterTargets="PdbToMdb" Condition="false">
 		<Message Text="Deploy to workshop $(WorkshopDir)" Importance="high" />
 		<RemoveDir Directories="$(WorkshopDir)" />
 		<Copy SourceFiles="@(FilesToCopy)" DestinationFiles="@(FilesToCopy->'$(WorkshopDir)\%(RecursiveDir)%(Filename)%(Extension)')" />
 		<Copy SourceFiles="$(ProjectDir)PreviewImage$(Type).png" DestinationFiles="$(WorkshopDir)\PreviewImage.png" />
 	</Target>
 </Project>
+
+
+

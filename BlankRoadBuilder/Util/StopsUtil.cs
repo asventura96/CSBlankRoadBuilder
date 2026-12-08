@@ -38,8 +38,7 @@ public static class StopsUtil
 
 		void processVehicleLane(LaneInfo lane)
 		{
-			if (lane.Type.HasFlag(LaneType.Car) && !lane.Type.HasFlag(LaneType.Bus) && ModOptions.DisableCarStopsWithBuses && roadInfo.Lanes.Any(x => x.Type.HasFlag(LaneType.Bus)))
-				return;
+			// Paradas em faixas de carro liberadas junto com faixas de ônibus
 
 			var validLanes = roadInfo.Lanes.Select(l =>
 			{

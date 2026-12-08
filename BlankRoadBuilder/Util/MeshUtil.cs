@@ -86,17 +86,17 @@ public static class MeshUtil
 		var meshLeft = AssetUtil.ImportAsset(ShaderType.Bridge, MeshType.Barriers, name, offset: -((roadInfo.TotalWidth / 2) - 0.45F + 0.8F));
 		var meshRight = AssetUtil.ImportAsset(ShaderType.Bridge, MeshType.Barriers, name, offset: (roadInfo.TotalWidth / 2) - 0.45F + 0.8F);
 
-		var nodeLeft = new MeshInfo<NetInfo.Node, Node>(meshLeft);
-		var nodeRight = new MeshInfo<NetInfo.Node, Node>(meshRight);
+		if (meshLeft.m_mesh != null)
+{
+nodes.Add(new MeshInfo<NetInfo.Node, Node>(meshLeft));
+segments.Add(new MeshInfo<NetInfo.Segment, Segment>(meshLeft));
+}
 
-		nodes.Add(nodeLeft);
-		nodes.Add(nodeRight);
-
-		var segmentLeft = new MeshInfo<NetInfo.Segment, Segment>(meshLeft);
-		var segmentRight = new MeshInfo<NetInfo.Segment, Segment>(meshRight);
-		
-		segments.Add(segmentLeft);
-		segments.Add(segmentRight);
+if (meshRight.m_mesh != null)
+{
+nodes.Add(new MeshInfo<NetInfo.Node, Node>(meshRight));
+segments.Add(new MeshInfo<NetInfo.Segment, Segment>(meshRight));
+}
 	}
 
 	private static List<NetInfo.Segment> GetSegments(ElevationType elevation, RoadInfo roadInfo)
@@ -483,3 +483,4 @@ public static class MeshUtil
 		}
 	}
 }
+

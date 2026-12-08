@@ -11,185 +11,203 @@ namespace BlankRoadBuilder.Util;
 
 public class AssetModelUtil : ImportAssetLodded
 {
-	private readonly Shader _templateShader;
-	private readonly bool _importLOD;
-	private readonly float? _scale;
+private readonly Shader _templateShader;
+private readonly bool _importLOD;
+private readonly float? _scale;
 
-	protected override int textureAnisoLevel => 4;
+protected override int textureAnisoLevel => 4;
 
-	public AssetModelUtil(ShaderType shaderType, float? scale = null) : base(new GameObject(), new PreviewCamera())
-	{
-		_templateShader = shaderType switch
-		{
-			ShaderType.Bridge => Shader.Find("Custom/Net/RoadBridge"),
-			ShaderType.Rail => Shader.Find("Custom/Net/TrainBridge"),
-			ShaderType.Wire => Shader.Find("Custom/Net/Electricity"),
-			_ => Shader.Find("Custom/Net/Road"),
-		};
+public AssetModelUtil(ShaderType shaderType, float? scale = null) : base(new GameObject(), new PreviewCamera())
+{
+_templateShader = shaderType switch
+{
+ShaderType.Bridge => Shader.Find("Custom/Net/RoadBridge"),
+ShaderType.Rail => Shader.Find("Custom/Net/TrainBridge"),
+ShaderType.Wire => Shader.Find("Custom/Net/Electricity"),
+_ => Shader.Find("Custom/Net/Road"),
+};
 
-		_importLOD = shaderType != ShaderType.Wire;
-		_scale = scale;
-	}
+_importLOD = shaderType != ShaderType.Wire;
+_scale = scale;
+}
 
-	public AssetModel Import(string filename)
-	{
-		m_Path = BlankRoadBuilderMod.ImportFolder;
-		m_Filename = filename;
+public AssetModel Import(string filename)
+{
+m_Path = BlankRoadBuilderMod.ImportFolder;
+m_Filename = filename;
 
-		if (!File.Exists(Path.Combine(m_Path, m_Filename)))
-		{
-			Debug.LogError("Could not find file to import: " + filename);
+if (!File.Exists(Path.Combine(m_Path, m_Filename)))
+{
+Debug.LogError("Could not find file to import: " + filename);
 
-			return new AssetModel();
-		}
+return new AssetModel();
+}
 
-		m_Object = CreateObject(false);
+m_Object = CreateObject(false);
 
-		if (_importLOD)
-		{
-			m_LODObject = CreateObject(true);
-		}
+if (m_Object == null)
+{
+Debug.LogError("SceneImporter returned null for: " + Path.Combine(m_Path, m_Filename));
 
-		GenerateAssetData();
+return new AssetModel();
+}
 
-		if (_scale != null ? _scale != 1F : !(m_Filename?.EndsWith(".fbx", StringComparison.CurrentCultureIgnoreCase) ?? false))
-		{
-			ApplyTransform(new Vector3(_scale ?? 100F, _scale ?? 100F, _scale ?? 100F), Vector3.zero, false);
-		}
+if (_importLOD)
+{
+m_LODObject = CreateObject(true);
+}
 
-		if (_importLOD)
-		{
-			AssetTextureUtil.LoadTextures(m_Object, Path.Combine(m_Path, m_Filename), false);
+GenerateAssetData();
 
-			AssetTextureUtil.LoadTextures(m_LODObject, Path.Combine(m_Path, m_Filename), true);
-		}
+if (_scale != null ? _scale != 1F : !(m_Filename?.EndsWith(".fbx", StringComparison.CurrentCultureIgnoreCase) ?? false))
+{
+ApplyTransform(new Vector3(_scale ?? 100F, _scale ?? 100F, _scale ?? 100F), Vector3.zero, false);
+}
 
-		CompressTextures();
+if (_importLOD)
+{
+AssetTextureUtil.LoadTextures(m_Object, Path.Combine(m_Path, m_Filename), false);
 
-		return new AssetModel
-		{
-			m_material = m_Object?.GetComponent<MeshRenderer>()?.sharedMaterial,
-			m_mesh = m_Object?.GetComponent<MeshFilter>()?.sharedMesh,
-			m_lodMesh = m_LODObject?.GetComponent<MeshFilter>()?.sharedMesh,
-			m_lodMaterial = m_LODObject?.GetComponent<MeshRenderer>()?.sharedMaterial,
-		};
-	}
+if (m_LODObject != null)
+{
+AssetTextureUtil.LoadTextures(m_LODObject, Path.Combine(m_Path, m_Filename), true);
+}
+}
 
-	protected GameObject? CreateObject(bool lod)
-	{
-		var fileName = Path.Combine(m_Path,
-			lod ? m_Filename.Insert(m_Filename.LastIndexOf('.'), sLODModelSignature)
-			: m_Filename);
+CompressTextures();
 
-		var importer = new SceneImporter
-		{
-			filePath = fileName,
-			importSkinMesh = true
-		};
+return new AssetModel
+{
+m_material = m_Object?.GetComponent<MeshRenderer>()?.sharedMaterial,
+m_mesh = m_Object?.GetComponent<MeshFilter>()?.sharedMesh,
+m_lodMesh = m_LODObject?.GetComponent<MeshFilter>()?.sharedMesh,
+m_lodMaterial = m_LODObject?.GetComponent<MeshRenderer>()?.sharedMaterial,
+};
+}
 
-		var @object = importer.Import();
+protected GameObject? CreateObject(bool lod)
+{
+var fileName = Path.Combine(m_Path,
+lod ? m_Filename.Insert(m_Filename.LastIndexOf('.'), sLODModelSignature)
+: m_Filename);
 
-		@object?.SetActive(false);
+if (!File.Exists(fileName))
+{
+return null;
+}
 
-		return @object;
-	}
+var importer = new SceneImporter
+{
+filePath = fileName,
+importSkinMesh = true
+};
 
-	protected void GenerateAssetData()
-	{
-		var meshFiler = m_Object.GetComponent<MeshFilter>();
+var @object = importer.Import();
 
-		if ((meshFiler?.sharedMesh) != null)
-		{
-			m_OriginalMesh = RuntimeMeshUtils.CopyMesh(meshFiler.sharedMesh);
-		}
+@object?.SetActive(false);
 
-		var renderer = m_Object.GetComponent<MeshRenderer>();
+return @object;
+}
 
-		if (renderer?.sharedMaterial != null)
-		{
-			renderer.sharedMaterial = new Material(_templateShader);
+protected void GenerateAssetData()
+{
+if (m_Object == null)
+return;
 
-			if (renderer.sharedMaterial.HasProperty("_Color"))
-			{
-				renderer.sharedMaterial.SetColor("_Color", Color.gray);
-			}
-		}
+var meshFiler = m_Object.GetComponent<MeshFilter>();
 
-		if (!_importLOD)
-			return;
+if ((meshFiler?.sharedMesh) != null)
+{
+m_OriginalMesh = RuntimeMeshUtils.CopyMesh(meshFiler.sharedMesh);
+}
 
-		meshFiler = m_LODObject?.GetComponent<MeshFilter>();
+var renderer = m_Object.GetComponent<MeshRenderer>();
 
-		if ((meshFiler?.sharedMesh) != null)
-		{
-			m_OriginalLodMesh = RuntimeMeshUtils.CopyMesh(meshFiler.sharedMesh);
-		}
+if (renderer?.sharedMaterial != null)
+{
+renderer.sharedMaterial = new Material(_templateShader);
 
-		renderer = m_LODObject?.GetComponent<MeshRenderer>();
+if (renderer.sharedMaterial.HasProperty("_Color"))
+{
+renderer.sharedMaterial.SetColor("_Color", Color.gray);
+}
+}
 
-		if (renderer?.sharedMaterial != null)
-		{
-			renderer.sharedMaterial = new Material(_templateShader);
+if (!_importLOD || m_LODObject == null)
+return;
 
-			if (renderer.sharedMaterial.HasProperty("_Color"))
-			{
-				renderer.sharedMaterial.SetColor("_Color", Color.gray);
-			}
-		}
-	}
+meshFiler = m_LODObject.GetComponent<MeshFilter>();
 
-	protected override void CompressTextures()
-	{
-		var material = m_Object.GetComponent<Renderer>()?.sharedMaterial;
+if ((meshFiler?.sharedMesh) != null)
+{
+m_OriginalLodMesh = RuntimeMeshUtils.CopyMesh(meshFiler.sharedMesh);
+}
 
-		if (material == null)
-		{
-			return;
-		}
+renderer = m_LODObject.GetComponent<MeshRenderer>();
 
-		if (material.HasProperty("_MainTex"))
-		{
-			CompressTexture(material, "_MainTex", false);
-		}
-		if (material.HasProperty("_XYSMap"))
-		{
-			CompressTexture(material, "_XYSMap", true);
-		}
-		if (material.HasProperty("_ARPMap"))
-		{
-			CompressTexture(material, "_APRMap", true);
-		}
-	}
+if (renderer?.sharedMaterial != null)
+{
+renderer.sharedMaterial = new Material(_templateShader);
 
-	public static void CompressTexture(Material mat, string textureName, bool linear)
-	{
-		var texture = mat.GetTexture(textureName) as Texture2D;
+if (renderer.sharedMaterial.HasProperty("_Color"))
+{
+renderer.sharedMaterial.SetColor("_Color", Color.gray);
+}
+}
+}
 
-		if (texture == null)
-		{
-			return;
-		}
+protected override void CompressTextures()
+{
+var material = m_Object?.GetComponent<Renderer>()?.sharedMaterial;
 
-		var image = new Image(texture);
+if (material == null)
+{
+return;
+}
 
-		if (!textureName.Equals("_XYCAMap"))
-		{
-			image.Convert(TextureFormat.RGB24);
-		}
+if (material.HasProperty("_MainTex"))
+{
+CompressTexture(material, "_MainTex", false);
+}
+if (material.HasProperty("_XYSMap"))
+{
+CompressTexture(material, "_XYSMap", true);
+}
+if (material.HasProperty("_ARPMap"))
+{
+CompressTexture(material, "_APRMap", true);
+}
+}
 
-		image.Compress();
+public static void CompressTexture(Material mat, string textureName, bool linear)
+{
+var texture = mat.GetTexture(textureName) as Texture2D;
 
-		var texture2 = image.CreateTexture(linear);
+if (texture == null)
+{
+return;
+}
 
-		texture2.name = textureName;
-		texture2.anisoLevel = texture.anisoLevel;
+var image = new Image(texture);
 
-		mat.SetTexture(textureName, texture2);
+if (!textureName.Equals("_XYCAMap"))
+{
+image.Convert(TextureFormat.RGB24);
+}
 
-		UnityEngine.Object.Destroy(texture);
-	}
+image.Compress();
 
-	protected override void InitializeObject() { }
+var texture2 = image.CreateTexture(linear);
 
-	protected override void CreateInfo() { }
+texture2.name = textureName;
+texture2.anisoLevel = texture.anisoLevel;
+
+mat.SetTexture(textureName, texture2);
+
+UnityEngine.Object.Destroy(texture);
+}
+
+protected override void InitializeObject() { }
+
+protected override void CreateInfo() { }
 }
