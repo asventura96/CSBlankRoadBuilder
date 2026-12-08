@@ -63,18 +63,21 @@ public static class MeshUtil
 		netInfo.m_segments = segments.ToArray();
 		netInfo.m_nodes = nodes.ToArray();
 
-		var data = netInfo.GetMetaData();
 		var tracks = new List<Track>();
 
-		tracks.AddRange(GenerateBarriers(netInfo, roadInfo, elevation));
+tracks.AddRange(GenerateBarriers(netInfo, roadInfo, elevation));
 
-		if (roadInfo.ContainsWiredLanes)
-		{
-			tracks.AddRange(GenerateTracksAndWires(netInfo, roadInfo));
-		}
+if (roadInfo.ContainsWiredLanes)
+{
+tracks.AddRange(GenerateTracksAndWires(netInfo, roadInfo));
+}
 
-		data.Tracks = tracks.ToArray();
-		data.TrackLaneCount = tracks.Count;
+if (tracks.Count > 0)
+{
+var data = netInfo.GetMetaData();
+data.Tracks = tracks.ToArray();
+data.TrackLaneCount = tracks.Count;
+}
 	}
 
 	private static void AddBridgeBarriers(List<NetInfo.Node> nodes, List<NetInfo.Segment> segments, RoadInfo roadInfo, ElevationType elevation)
@@ -483,4 +486,5 @@ segments.Add(new MeshInfo<NetInfo.Segment, Segment>(meshRight));
 		}
 	}
 }
+
 
