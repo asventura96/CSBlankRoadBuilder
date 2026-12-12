@@ -27,24 +27,25 @@ public class BlankRoadBuilderMod : BasePatcherMod<BlankRoadBuilderMod>
 	public static Version ModVersion => typeof(BlankRoadBuilderMod).Assembly.GetName().Version;
 	public static DateTime CurrentVersionDate => new FileInfo(Path.Combine(ModFolder, $"{nameof(BlankRoadBuilder)}.dll")).LastWriteTimeUtc;
 
-	public static string BuilderFolder => Path.Combine(DataLocation.localApplicationData, "RoadBuilder");
+	public static string BuilderFolder => @"C:\RoadBuilderData";
 	public static string ImportFolder => Path.Combine(BuilderFolder, "Import");
 	public static string ThumbnailMakerFolder => Path.Combine(BuilderFolder, "Thumbnail Maker");
 	public static string MeshesFolder => Path.Combine(ModFolder, "Meshes");
 	public static string TexturesFolder => Path.Combine(ModFolder, "Textures");
 	public static string? ModFolder => PluginManager.instance.FindPluginInfo(Assembly.GetExecutingAssembly())?.modPath;
 
-	protected override Version RequiredGameVersion => new (1, 17, 1, 4);
+	protected override Version RequiredGameVersion => new (1, 21, 2, 5);
 	public override string NameRaw => "Road Builder";
 	public override string Description => "Tool that allows you to create roads without dealing with the tedious asset editor";
-	protected override ulong StableWorkshopId => 2891132324ul;
-	protected override ulong BetaWorkshopId => 2891132324ul;
+	protected override ulong StableWorkshopId => 3853150240ul;
+	protected override ulong BetaWorkshopId => 3853150240ul;
 	protected override string IdRaw => nameof(BlankRoadBuilderMod);
 	public override bool IsBeta => false;
 	protected override LocalizeManager LocalizeManager { get; } = new LocalizeManager("Localize", typeof(BlankRoadBuilderMod).Assembly);
 	public override List<ModVersion> Versions { get; } = new List<ModVersion>
 	{
-		new ModVersion(new Version("1.4.6"), new DateTime(2023, 6, 27)),
+		new ModVersion(new Version("1.5.0"), new DateTime(2026, 12, 12)),
+			new ModVersion(new Version("1.4.6"), new DateTime(2023, 6, 27)),
 		new ModVersion(new Version("1.4.5"), new DateTime(2023, 6, 18)),
 		new ModVersion(new Version("1.4.4"), new DateTime(2023, 4, 28)),
 		new ModVersion(new Version("1.4.3"), new DateTime(2023, 4, 28)),
@@ -84,7 +85,7 @@ public class BlankRoadBuilderMod : BasePatcherMod<BlankRoadBuilderMod>
 			var dependencyInfos = base.DependencyInfos;
 
 			dependencyInfos.Add(get("Intersection Marking Tool", 2140418403ul, 2159934925uL));
-			dependencyInfos.Add(get("Adaptive Networks", 2414618415ul, 2669938594uL));
+			dependencyInfos.Add(get("Adaptive Networks", 3833664748ul, 2669938594uL));
 			dependencyInfos.Add(get("TM:PE", 1637663252ul, 2489276785uL));
 			dependencyInfos.Add(get("Network Anarchy", 2862881785ul, 2917150208uL, DependencyState.Disable));
 
